@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mentorship Platform — Attractive Schedule</title>
+
+  <style>
+    /* ---- Base ---- */
+    :root{
+      --brand-1: #0077b6;
+      --brand-2: #00b4ff;
+      --muted: #65748b;
+      --card-bg: rgba(255,255,255,0.9);
+      --glass: rgba(255,255,255,0.7);
+      --success: #16a34a;
+      --danger: #ef4444;
+      --soft: #f3f8ff;
+      --max-width: 980px;
+    }
+    *{box-sizing: border-box}
+    body{
+      margin:0;
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg, #eaf6ff 0%, #f8fbff 100%);
+      color:#102a43;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding-bottom:40px;
+    }
+    header{
+      background: linear-gradient(90deg,var(--brand-1),var(--brand-2));
+      color:white;
+      padding:26px 20px;
+      text-align:center;
+      box-shadow: 0 6px 20px rgba(3,37,65,0.12);
+    }
+    header h1{margin:0;font-size:20px;letter-spacing:0.4px}
+    main{max-width:var(--max-width);margin:26px auto;padding:0 18px}
+
+    /* ---- Layout sections (hidden/shown) ---- */
+    section{display:none;background:var(--card-bg);border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:0 6px 18px rgba(3,37,65,0.06);backdrop-filter: blur(6px)}
+    section.active{display:block; animation:fadeUp .32s ease}
+    @keyframes fadeUp{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+
+    /* ---- Forms ---- */
+    form{max-width:640px;margin:0 auto}
+    .field{margin:10px 0}
+    input[type="text"],input[type="email"],input[type="password"],select,input[type="date"]{
+      width:100%;padding:12px 14px;border-radius:12px;border:1px solid #e6eef8;background:white;font-size:15px;outline:none;
+      transition:box-shadow .15s, transform .12s;
+    }
+    input:focus,select:focus{box-shadow:0 6px 18px rgba(3,37,65,0.06);transform:translateY(-1px)}
+    label.small{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+
+    .btn{
+      display:inline-block;padding:12px 16px;border-radius:12px;border:none;background:linear-gradient(90deg,var(--brand-1),var(--brand-2));
+      color:white;font-weight:600;cursor:pointer;margin-top:8px;box-shadow:0 6px 18px rgba(3,37,65,0.12)
+    }
+    .btn.ghost{background:transparent;color:var(--brand-1);box-shadow:none;border:1px solid rgba(0,119,182,0.12)}
+    .muted{color:var(--muted);font-size:14px}
+
+    /* ---- Dashboard nav ---- */
+    .nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:16px 0}
+    .nav button{background:#f3fbff;border-radius:10px;padding:8px 12px;border:1px solid #e0f2ff;color:var(--brand-1);cursor:pointer;font-weight:700}
+    .two-col{display:grid;grid-template-columns:1fr 340px;gap:18px}
+    @media (max-width:880px){.two-col{grid-template-columns:1fr;}.aside-hide{display:none}}
+
+    /* ---- Mentor cards ---- */
+    .mentor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+    .mentor-card{
+      background:linear-gradient(180deg,#ffffff,#fbfeff);
+      border-radius:14px;padding:14px;border:1px solid #e8f5ff;display:flex;gap:12px;align-items:center;
+      transition:transform .18s, box-shadow .18s;
+    }
+    .mentor-card:hover{transform:translateY(-6px);box-shadow:0 12px 30px rgba(2,48,89,0.08);border-left:6px solid var(--brand-1)}
+    .avatar{width:68px;height:68px;border-radius:12px;flex-shrink:0;background-size:cover;background-position:center;box-shadow:0 6px 18px rgba(2,48,89,0.06)}
+    .mentor-body{flex:1}
+    .mentor-name{font-weight:700;color:#032b4b}
+    .mentor-role{font-size:13px;color:var(--muted);margin-top:4px}
+    .mentor-meta{margin-top:8px;font-size:13px;color:var(--muted);display:flex;gap:10px;align-items:center}
+    .rating{background:#fff7e6;padding:6px 8px;border-radius:8px;font-weight:700;color:#b15e00;font-size:13px}
+
+    /* ---- Scheduling UI ---- */
+    .schedule-wrap{display:grid;grid-template-columns:1fr 320px;gap:16px}
+    @media (max-width:980px){.schedule-wrap{grid-template-columns:1fr}}
+    .card{
+      border-radius:14px;padding:14px;background:linear-gradient(180deg,#ffffff,#fbfeff);border:1px solid #eaf6ff;
+      box-shadow:0 6px 18px rgba(2,48,89,0.04)
+    }
+    .slot-grid{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+    .slot{
+      padding:10px 12px;border-radius:999px;border:1px dashed #d9eefc;background:#f7fbff;font-weight:700;color:var(--brand-1);
+      cursor:pointer;transition:transform .12s, background .12s, color .12s;
+    }
+    .slot:hover{transform:translateY(-4px);background:linear-gradient(90deg,#e6f6ff,#ffffff)}
+    .slot.active{background:linear-gradient(90deg,var(--brand-1),var(--brand-2));color:white;border:0;box-shadow:0 8px 30px rgba(0,119,182,0.16)}
+    .section-title{font-size:18px;color:#032b4b;margin:0 0 8px 0}
+    .muted-sm{font-size:13px;color:var(--muted)}
+    .session-card{border-radius:12px;padding:12px;background:linear-gradient(180deg,#f8fffb,#ffffff);border-left:6px solid #12b76a;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+    .session-meta{font-size:14px;color:#022b47}
+    .session-actions button{background:transparent;border:0;color:var(--danger);cursor:pointer;font-weight:700}
+
+    /* ---- Modal ---- */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(4,8,15,0.45);display:flex;align-items:center;justify-content:center;z-index:1200}
+    .modal{width:96%;max-width:520px;background:white;padding:18px;border-radius:12px;box-shadow:0 20px 60px rgba(2,48,89,0.2)}
+    .modal h3{margin:0 0 6px 0}
+    .row{display:flex;gap:12px;align-items:center}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#f0f9ff;color:var(--brand-1);font-weight:700}
+
+    /* ---- small helpers ---- */
+    .center{display:flex;align-items:center;justify-content:center}
+    .spaced{display:flex;justify-content:space-between;align-items:center}
+    .italic{font-style:italic;color:var(--muted);font-size:13px}
+    .empty{padding:18px;text-align:center;color:var(--muted);border-radius:12px;background:linear-gradient(180deg,#ffffff,#fbfeff);border:1px dashed #e6f7ff}
+    footer{margin-top:10px;text-align:center;color:var(--muted);font-size:13px}
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Mentorship & Coaching Platform</h1>
+</header>
+
+<main>
+
+  <!-- HOME -->
+  <section id="home" class="active">
+    <h2 style="text-align:center;margin:0 0 8px 0">Welcome</h2>
+    <p class="muted" style="text-align:center;margin:0 0 18px 0">Grow with 1-on-1 guidance — schedule sessions, track progress and connect with mentors.</p>
+
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn" onclick="showSection('register')">Register</button>
+      <button class="btn ghost" onclick="showSection('login')">Login</button>
+    </div>
+  </section>
+
+  <!-- REGISTER -->
+  <section id="register">
+    <h2 class="section-title">Create account</h2>
+    <form id="registerForm" onsubmit="handleRegister(event)">
+      <div class="field">
+        <label class="small">Full name</label>
+        <input type="text" id="regName" required placeholder="e.g. Chaitanya Bhargav">
+      </div>
+      <div class="field">
+        <label class="small">Email</label>
+        <input type="email" id="regEmail" required placeholder="you@example.com">
+      </div>
+      <div class="field">
+        <label class="small">Password</label>
+        <input type="password" id="regPassword" required placeholder="Choose a safe password">
+      </div>
+      <div class="field">
+        <label class="small">Role</label>
+        <select id="regRole" required>
+          <option value="">Choose role</option>
+          <option value="mentee">Mentee</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div style="text-align:center">
+        <button class="btn" type="submit">Create account</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- LOGIN -->
+  <section id="login">
+    <h2 class="section-title">Login</h2>
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="field">
+        <label class="small">Email</label>
+        <input type="email" id="loginEmail" required placeholder="you@example.com">
+      </div>
+      <div class="field">
+        <label class="small">Password</label>
+        <input type="password" id="loginPassword" required placeholder="Password">
+      </div>
+      <div class="field">
+        <label class="small">Role</label>
+        <select id="loginRole" required>
+          <option value="">Choose role</option>
+          <option value="mentee">Mentee</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div style="text-align:center">
+        <button class="btn" type="submit">Login</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- MENTEE DASHBOARD -->
+  <section id="menteeDashboard">
+    <h2 class="section-title">Mentee Dashboard</h2>
+
+    <div class="nav">
+      <button onclick="showSection('findMentor')">Find Mentor</button>
+      <button onclick="showSection('scheduleSection')">Schedule Session</button>
+      <button onclick="showSection('mySessions')">My Sessions</button>
+      <button onclick="logout()">Logout</button>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="card">
+          <h3 style="margin:0 0 6px 0">Welcome, <span id="userGreeting">Mentee</span></h3>
+          <p class="muted">Quick actions and your summary.</p>
+
+          <div style="display:flex;gap:12px;margin-top:12px;flex-wrap:wrap">
+            <div class="card" style="padding:10px;min-width:160px">
+              <div style="font-size:18px;font-weight:800;color:var(--brand-1)">4.9</div>
+              <div class="muted-sm">Avg mentor rating</div>
+            </div>
+            <div class="card" style="padding:10px;min-width:160px">
+              <div style="font-size:18px;font-weight:800;color:#12b76a">21</div>
+              <div class="muted-sm">Sessions scheduled</div>
+            </div>
+            <div class="card" style="padding:10px;min-width:160px">
+              <div style="font-size:18px;font-weight:800;color:#f59e0b">3</div>
+              <div class="muted-sm">Pending feedback</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <h3 style="margin:0 0 8px 0">Recent Mentors</h3>
+          <div class="mentor-grid" id="recentMentors">
+            <!-- JS will populate mentor cards -->
+          </div>
+        </div>
+      </div>
+
+      <aside class="aside-hide">
+        <div class="card">
+          <h3 style="margin:0 0 8px 0">Your Progress</h3>
+          <div class="muted-sm">Tasks and quick checks</div>
+          <div style="margin-top:12px">
+            <div class="session-card"><div>✓ Completed onboarding</div></div>
+            <div class="session-card" style="border-left:6px solid #0077b6"><div>✓ First session scheduled</div></div>
+            <div class="session-card" style="border-left:6px solid #f59e0b"><div>☐ Awaiting feedback</div></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3 style="margin:0 0 8px 0">Admin Stats</h3>
+          <div class="muted-sm">Quick glance</div>
+          <div style="margin-top:12px">
+            <div style="display:flex;gap:8px;flex-direction:column">
+              <div class="session-card"><div>8 new mentors this week</div></div>
+              <div class="session-card"><div>20 sessions scheduled</div></div>
+              <div class="session-card"><div>3 pending match requests</div></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- FIND MENTOR -->
+  <section id="findMentor">
+    <h2 class="section-title">Find a Mentor</h2>
+    <p class="muted">Browse mentors and view profiles. Click a mentor to pre-fill the scheduler.</p>
+
+    <div class="mentor-grid" id="mentorList">
+      <!-- JS populated -->
+    </div>
+  </section>
+
+  <!-- SCHEDULE (upgraded) -->
+  <section id="scheduleSection">
+    <h2 class="section-title">Schedule a Session</h2>
+
+    <div class="schedule-wrap">
+      <!-- Left: scheduler controls -->
+      <div>
+        <div class="card">
+          <div class="spaced">
+            <div>
+              <div class="muted-sm">Selected mentor</div>
+              <div id="selectedMentorName" style="font-weight:800;font-size:16px;margin-top:6px">— choose a mentor —</div>
+            </div>
+            <div>
+              <div class="muted-sm">Duration</div>
+              <div class="pill" style="margin-top:6px">30–45 min</div>
+            </div>
+          </div>
+
+          <div style="margin-top:14px">
+            <label class="small">Pick a date</label>
+            <input type="date" id="pickDate">
+          </div>
+
+          <div style="margin-top:12px">
+            <div class="muted-sm">Available slots</div>
+            <div class="slot-grid" id="slotGrid" aria-live="polite">
+              <!-- JS will populate slots -->
+            </div>
+            <div class="muted-sm" style="margin-top:6px">Tip: Click a mentor from the "Find Mentor" or "Recent Mentors" to pre-select.</div>
+          </div>
+
+          <div style="margin-top:14px;display:flex;gap:8px">
+            <button class="btn" id="confirmBtn">Book Session</button>
+            <button class="btn ghost" id="clearSelection">Clear</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4 style="margin:0 0 6px 0">Session includes</h4>
+          <ul class="muted-sm">
+            <li>1-on-1 call with mentor</li>
+            <li>Personal improvement plan</li>
+            <li>Follow up notes & resources</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Right: preview & bookings -->
+      <div>
+        <div class="card">
+          <h4 style="margin:0 0 6px 0">Mentor preview</h4>
+          <div id="mentorPreview" style="min-height:120px" class="muted-sm">Select a mentor to see details here.</div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4 style="margin:0 0 6px 0">Your scheduled sessions</h4>
+          <div id="mySessionList" style="margin-top:10px">
+            <!-- booked sessions -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MY SESSIONS -->
+  <section id="mySessions">
+    <h2 class="section-title">My Sessions</h2>
+    <div id="allSessionsContainer">
+      <!-- Filled by JS -->
+    </div>
+  </section>
+
+  <footer>© 2025 Mentorship Platform</footer>
+</main>
+
+<!-- Modal (confirmation) -->
+<div id="modalRoot" style="display:none"></div>
+
+<script>
+/* -------------------------
+   Sample mentor data
+   ------------------------- */
+const MENTORS = [
+  { id: 'm1', name: 'Dr. Ananya Rao', role: 'AI / ML Researcher', exp: '10+ years', rating: 4.9,
+    avatar: 'https://i.pravatar.cc/120?img=32', bio: 'Specializes in deep learning, model deployment, and career coaching for AI professionals.' },
+  { id: 'm2', name: 'John Wilson', role: 'Leadership Coach', exp: '8 years', rating: 4.8,
+    avatar: 'https://i.pravatar.cc/120?img=12', bio: 'Helps early managers and team leads build leadership & communication skills.' },
+  { id: 'm3', name: 'Sophia Lee', role: 'Career Development', exp: '7 years', rating: 4.9,
+    avatar: 'https://i.pravatar.cc/120?img=48', bio: 'Works on resumes, interview prep, and growth plans for career switches.' },
+  { id: 'm4', name: 'Michael Chen', role: 'Technical Mentor', exp: '12 years', rating: 4.7,
+    avatar: 'https://i.pravatar.cc/120?img=5', bio: 'Experienced full-stack engineer; helps with system design & coding interviews.' }
+];
+
+/* -------------------------
+   Utilities & state
+   ------------------------- */
+const $ = sel => document.querySelector(sel);
+const qs = sel => document.querySelectorAll(sel);
+
+let state = {
+  loggedIn: false,
+  user: null,
+  bookedSessions: JSON.parse(localStorage.getItem('bookedSessions')||'[]'),
+  selectedMentorId: null,
+  selectedSlot: null,
+  selectedDate: null
+};
+
+/* -------------------------
+   Initialization
+   ------------------------- */
+function init(){
+  renderMentorLists();
+  bindFormHandlers();
+  renderBookedSessions();
+  renderRecentMentors();
+  populateDefaultSlots();
+  // show home by default
+  showSection('home');
+}
+init();
+
+/* -------------------------
+   Navigation & auth handlers
+   ------------------------- */
+function showSection(id){
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  const sec = document.getElementById(id);
+  if(sec) sec.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function handleRegister(e){
+  e.preventDefault();
+  const name = $('#regName').value.trim();
+  const email = $('#regEmail').value.trim();
+  const password = $('#regPassword').value;
+  const role = $('#regRole').value;
+  if(!name || !email || !password || !role){ alert('Please fill all fields'); return; }
+
+  // Save user to localStorage (simple, NOT secure; demo only)
+  const users = JSON.parse(localStorage.getItem('users')||'[]');
+  if(users.some(u=>u.email===email)){ alert('Email already registered — try logging in.'); return; }
+  users.push({name,email,password,role});
+  localStorage.setItem('users', JSON.stringify(users));
+  alert('Registration successful — please log in.');
+  $('#registerForm').reset();
+  showSection('login');
+}
+
+function handleLogin(e){
+  e.preventDefault();
+  const email = $('#loginEmail').value.trim();
+  const password = $('#loginPassword').value;
+  const role = $('#loginRole').value;
+  const users = JSON.parse(localStorage.getItem('users')||'[]');
+  const user = users.find(u=>u.email===email && u.password===password && u.role===role);
+  if(!user){ alert('Invalid credentials or role.'); return; }
+  state.loggedIn = true;
+  state.user = user;
+  $('#userGreeting').textContent = user.name.split(' ')[0] || user.name;
+  showSection('menteeDashboard');
+}
+
+/* -------------------------
+   Mentor rendering
+   ------------------------- */
+function renderMentorLists(){
+  const mentorList = $('#mentorList');
+  mentorList.innerHTML = '';
+  MENTORS.forEach(m=>{
+    const el = document.createElement('div');
+    el.className = 'mentor-card';
+    el.innerHTML = `
+      <div class="avatar" style="background-image:url(${m.avatar})"></div>
+      <div class="mentor-body">
+        <div class="mentor-name">${m.name}</div>
+        <div class="mentor-role">${m.role} • ${m.exp}</div>
+        <div class="mentor-meta">
+          <div class="rating">★ ${m.rating}</div>
+          <div style="margin-left:auto"><button class="btn ghost" onclick="selectMentor('${m.id}')">Schedule</button></div>
+        </div>
+      </div>
+    `;
+    mentorList.appendChild(el);
+  });
+}
+
+/* Render recent mentors in dashboard */
+function renderRecentMentors(){
+  const container = $('#recentMentors');
+  container.innerHTML = '';
+  MENTORS.slice(0,3).forEach(m=>{
+    const el = document.createElement('div');
+    el.className = 'mentor-card';
+    el.innerHTML = `
+      <div class="avatar" style="background-image:url(${m.avatar})"></div>
+      <div class="mentor-body">
+        <div class="mentor-name">${m.name}</div>
+        <div class="mentor-role">${m.role}</div>
+        <div style="margin-top:8px"><button class="btn ghost" onclick="selectMentor('${m.id}', true)">Book</button></div>
+      </div>
+    `;
+    container.appendChild(el);
+  });
+}
+
+/* When selecting mentor from lists */
+function selectMentor(id, jumpToSchedule = true){
+  state.selectedMentorId = id;
+  const mentor = MENTORS.find(m=>m.id===id);
+  $('#selectedMentorName').textContent = mentor.name + ' — ' + mentor.role;
+  $('#mentorPreview').innerHTML = `
+    <div style="display:flex;gap:12px;align-items:center">
+      <div class="avatar" style="width:84px;height:84px;border-radius:10px;background-image:url(${mentor.avatar})"></div>
+      <div>
+        <div style="font-size:16px;font-weight:800">${mentor.name}</div>
+        <div class="muted-sm">${mentor.role} • ${mentor.exp}</div>
+        <div style="margin-top:8px" class="muted-sm">${mentor.bio}</div>
+        <div style="margin-top:8px"><span class="pill">★ ${mentor.rating}</span></div>
+      </div>
+    </div>
+  `;
+  // preselect first available slot visually
+  if(jumpToSchedule) showSection('scheduleSection');
+}
+
+/* -------------------------
+   Slots & booking logic
+   ------------------------- */
+const DEFAULT_SLOTS = ['09:00 AM','10:30 AM','12:00 PM','02:00 PM','03:30 PM','05:00 PM'];
+
+function populateDefaultSlots(){
+  const slotGrid = $('#slotGrid');
+  slotGrid.innerHTML = '';
+  DEFAULT_SLOTS.forEach(s=>{
+    const btn = document.createElement('button');
+    btn.className = 'slot';
+    btn.textContent = s;
+    btn.onclick = () => toggleSlot(btn, s);
+    slotGrid.appendChild(btn);
+  });
+}
+
+function toggleSlot(btn, slot){
+  // unselect other slots
+  document.querySelectorAll('.slot').forEach(el => el.classList.remove('active'));
+  btn.classList.add('active');
+  state.selectedSlot = slot;
+  state.selectedDate = $('#pickDate').value;
+}
+
+/* ---- Clear selection ---- */
+$('#clearSelection').addEventListener('click', () => {
+  state.selectedMentorId = null;
+  state.selectedSlot = null;
+  state.selectedDate = null;
+  $('#selectedMentorName').textContent = '— choose a mentor —';
+  $('#mentorPreview').innerHTML = 'Select a mentor to see details here.';
+  document.querySelectorAll('.slot').forEach(el=>el.classList.remove('active'));
+  $('#pickDate').value = '';
+});
+
+/* ---- Confirm booking flow ---- */
+$('#confirmBtn').addEventListener('click', () => {
+  if(!state.selectedMentorId){ alert('Please select a mentor first (from Find Mentor or Recent Mentors).'); return; }
+  const date = $('#pickDate').value;
+  if(!date){ alert('Please choose a date for the session.'); return; }
+  if(!state.selectedSlot){ alert('Please select a time slot.'); return; }
+
+  // Build session object
+  const mentor = MENTORS.find(m=>m.id===state.selectedMentorId);
+  const session = {
+    id: 's_' + Date.now(),
+    mentorId: mentor.id,
+    mentorName: mentor.name,
+    mentorAvatar: mentor.avatar,
+    date,
+    time: state.selectedSlot,
+    bookedBy: (state.user && state.user.name) ? state.user.name : 'Guest'
+  };
+
+  // Show confirmation modal
+  showConfirmModal(session, () => {
+    // on confirm -> save
+    state.bookedSessions.push(session);
+    localStorage.setItem('bookedSessions', JSON.stringify(state.bookedSessions));
+    renderBookedSessions();
+    renderAllSessions();
+    showToast('Session booked successfully ✅');
+    // reset selected choices
+    document.querySelectorAll('.slot').forEach(el=>el.classList.remove('active'));
+    $('#pickDate').value = '';
+    state.selectedSlot = null;
+  });
+});
+
+/* -------------------------
+   Render booked sessions (side panel + My Sessions)
+   ------------------------- */
+function renderBookedSessions(){
+  const container = $('#mySessionList');
+  container.innerHTML = '';
+  if(state.bookedSessions.length === 0){
+    container.innerHTML = '<div class="empty">No sessions booked yet — book from the scheduler.</div>';
+    return;
+  }
+  state.bookedSessions.slice().reverse().forEach(s=>{
+    const el = document.createElement('div');
+    el.className = 'session-card';
+    el.innerHTML = `<div style="display:flex;gap:10px;align-items:center">
+      <div style="width:46px;height:46px;border-radius:8px;background-image:url(${s.mentorAvatar});background-size:cover"></div>
+      <div class="session-meta">
+        <div style="font-weight:800">${s.mentorName}</div>
+        <div class="muted-sm">${s.date} • ${s.time}</div>
+      </div>
+    </div>
+    <div class="session-actions">
+      <button onclick="cancelSession('${s.id}')">Cancel</button>
+    </div>`;
+    container.appendChild(el);
+  });
+}
+
+/* All sessions view */
+function renderAllSessions(){
+  const container = $('#allSessionsContainer');
+  container.innerHTML = '';
+  if(state.bookedSessions.length === 0){
+    container.innerHTML = '<div class="empty">No scheduled sessions yet.</div>';
+    return;
+  }
+  state.bookedSessions.slice().reverse().forEach(s=>{
+    const wrap = document.createElement('div');
+    wrap.className = 'card';
+    wrap.style.marginBottom='12px';
+    wrap.innerHTML = `
+      <div style="display:flex;gap:12px;align-items:center">
+        <div style="width:64px;height:64px;border-radius:10px;background-image:url(${s.mentorAvatar});background-size:cover"></div>
+        <div style="flex:1">
+          <div style="font-weight:800">${s.mentorName}</div>
+          <div class="muted-sm">${s.date} • ${s.time}</div>
+          <div style="margin-top:8px" class="muted-sm">Booked by: ${s.bookedBy}</div>
+        </div>
+        <div>
+          <button class="btn ghost" onclick="viewSessionDetail('${s.id}')">Details</button>
+          <button class="btn" style="margin-left:8px" onclick="cancelSession('${s.id}')">Cancel</button>
+        </div>
+      </div>
+    `;
+    container.appendChild(wrap);
+  });
+}
+
+/* cancel or remove a session */
+function cancelSession(sessionId){
+  if(!confirm('Cancel this session?')) return;
+  state.bookedSessions = state.bookedSessions.filter(s=>s.id !== sessionId);
+  localStorage.setItem('bookedSessions', JSON.stringify(state.bookedSessions));
+  renderBookedSessions();
+  renderAllSessions();
+  showToast('Session canceled');
+}
+
+/* view details modal */
+function viewSessionDetail(sessionId){
+  const s = state.bookedSessions.find(x=>x.id===sessionId);
+  if(!s) return;
+  showConfirmModal(s, null, true);
+}
+
+/* -------------------------
+   Modal & toast helpers
+   ------------------------- */
+function showConfirmModal(session, onConfirm, readonly=false){
+  const root = $('#modalRoot');
+  root.style.display = 'block';
+  root.innerHTML = `
+    <div class="modal-backdrop">
+      <div class="modal" role="dialog" aria-modal="true">
+        <h3>${session.mentorName}</h3>
+        <div style="margin-top:8px" class="muted-sm">${session.date} • ${session.time}</div>
+        <div style="margin-top:12px">${session.mentorName} will guide you through the session. You will receive meeting details via email.</div>
+        <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+          ${!readonly ? `<button class="btn ghost" id="modalCancel">Close</button>
+          <button class="btn" id="modalConfirm">Confirm</button>` : <button class="btn" id="modalCancel">Close</button>}
+        </div>
+      </div>
+    </div>
+  `;
+
+  $('#modalCancel').onclick = () => { root.style.display='none'; root.innerHTML=''; };
+  if(!readonly && typeof onConfirm === 'function'){
+    $('#modalConfirm').onclick = () => {
+      onConfirm();
+      root.style.display='none';
+      root.innerHTML='';
+    };
+  }
+}
+
+/* Simple toast */
+function showToast(msg){
+  const t = document.createElement('div');
+  t.textContent = msg;
+  t.style.position='fixed'; t.style.right='18px'; t.style.bottom='18px';
+  t.style.background='linear-gradient(90deg,#111827,#0f172a)'; t.style.color='white';
+  t.style.padding='12px 14px'; t.style.borderRadius='10px'; t.style.boxShadow='0 10px 30px rgba(2,48,89,0.3)';
+  document.body.appendChild(t);
+  setTimeout(()=>t.style.opacity='0.0',2200);
+  setTimeout(()=>t.remove(),2700);
+}
+
+/* -------------------------
+   Small helpers & boot
+   ------------------------- */
+function bindFormHandlers(){
+  // Preload some demo users
+  if(!localStorage.getItem('users')){
+    const demo = [
+      {name:'Chaitanya Bhargav',email:'test@demo.com',password:'demo123',role:'mentee'},
+      {name:'Admin User',email:'admin@demo.com',password:'admin123',role:'admin'}
+    ];
+    localStorage.setItem('users', JSON.stringify(demo));
+  }
+  // render any existing booked sessions
+  renderBookedSessions();
+  renderAllSessions();
+}
+
+/* on page load render the mentors into lists already done by init() */
+window.addEventListener('load', ()=> {
+  renderAllSessions();
+});
+</script>
+
+</body>
+</html>
